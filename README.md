@@ -10,7 +10,6 @@
 [![Hyprland](https://img.shields.io/badge/Hyprland-00D4AA?style=flat-square&logo=hyprland&logoColor=black)](https://hypr.land)
 [![Bash](https://img.shields.io/badge/Bash-121011?style=flat-square&logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
 [![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)](https://kernel.org/)
-[![Works without systemd](https://img.shields.io/badge/Works%20without-systemd-2ea44f?style=flat-square)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 </div>
