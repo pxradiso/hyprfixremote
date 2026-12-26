@@ -2,8 +2,8 @@
 
 <br/>
 <br/>
-**HyprFixRemote**
 <img src="assets/icon.png" alt="HyprFixRemote Logo" width="300" />
+**HyprFixRemote**
 
 **Make remote desktop work on Hyprland.**
 
