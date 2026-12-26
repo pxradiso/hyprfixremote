@@ -25,7 +25,7 @@ It works across multiple Linux distributions and does not depend on **systemd**.
 Clone the repository:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/pxradiso/hyprfixremote
 cd HyprFixRemote
 chmod +x HyprFixRemote.sh
 ```
