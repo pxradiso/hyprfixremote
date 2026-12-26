@@ -10,18 +10,16 @@
 [![Hyprland](https://img.shields.io/badge/Hyprland-00D4AA?style=flat-square&logo=hyprland&logoColor=black)](https://hypr.land)
 [![Bash](https://img.shields.io/badge/Bash-121011?style=flat-square&logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
 [![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)](https://kernel.org/)
+[![Works without systemd](https://img.shields.io/badge/Works%20without-systemd-2ea44f?style=flat-square)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 </div>
 
-HyprFixRemote configures the XDG Desktop Portal on Hyprland to enable screen sharing and remote input in applications such as **RustDesk**.
+HyprFixRemote is a lightweight Bash utility designed to make remote desktop and screen sharing work properly on Hyprland.
 
-It installs and configures the required portal backends, handles the session environment for the RustDesk system service, and verifies that the required interfaces are available.
+It automates the setup of XDG Desktop Portal backends, allowing applications such as RustDesk to access both screen capture and remote keyboard/mouse input through Wayland.
 
-HyprFixRemote works across multiple Linux distributions and does not require systemd. The portal configuration works with different init systems, while automatic RustDesk service integration is available on systemd-based systems.
-
-> [!NOTE]
-> HyprFixRemote keeps `xdg-desktop-portal-hyprland` installed. It uses `xdg-desktop-portal-luminous` for `ScreenCast` and `RemoteDesktop`, while Hyprland's original backend remains available for other portal interfaces.
+The script handles package installation, portal configuration and optional RustDesk service integration. It supports multiple Linux distributions and works without requiring systemd.
 
 ## Installation
 
@@ -42,7 +40,7 @@ Run the script directly from the repository directory.
 
 ## Usage
 
-Run the script inside an active Hyprland session:
+Run HyprFixRemote inside an active Hyprland session:
 
 ```bash
 ./HyprFixRemote.sh
@@ -88,19 +86,22 @@ By default, the RustDesk system service is configured only when its systemd unit
 
 ## What it does
 
-HyprFixRemote addresses a limitation in the Hyprland portal backend.
+Hyprland's `xdg-desktop-portal-hyprland` backend does not implement the `org.freedesktop.impl.portal.RemoteDesktop` interface.
 
-The `xdg-desktop-portal-hyprland` backend does not implement the `org.freedesktop.impl.portal.RemoteDesktop` interface. Applications such as RustDesk need both `ScreenCast` and `RemoteDesktop` to provide screen sharing and remote keyboard/mouse input.
+This causes problems for applications such as RustDesk, which require two portal interfaces to provide remote desktop functionality:
 
-HyprFixRemote uses `xdg-desktop-portal-luminous`, which implements both interfaces.
+- `ScreenCast` – captures the remote screen.
+- `RemoteDesktop` – handles remote keyboard and mouse input.
+
+HyprFixRemote uses `xdg-desktop-portal-luminous`, a portal backend for wlroots-based compositors that implements both interfaces.
 
 The script performs the following operations:
 
-1. **Portal packages** - installs or checks the required packages: `xdg-desktop-portal`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` and `pipewire`. Missing packages are reported.
+1. **Portal packages** – installs or checks the required packages: `xdg-desktop-portal`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` and `pipewire`. Missing packages are reported.
 
-2. **Luminous installation** - installs `xdg-desktop-portal-luminous`. On Arch Linux, it uses `yay` or `paru` when available. On other distributions, it builds the project from source and installs build dependencies when possible.
+2. **Luminous installation** – installs `xdg-desktop-portal-luminous`. On Arch Linux, it uses `yay` or `paru` when available. On other distributions, it builds the project from source and installs build dependencies when possible.
 
-3. **Portal configuration** - creates `~/.config/xdg-desktop-portal/hyprland-portals.conf`, backing up an existing configuration before replacing it.
+3. **Portal configuration** – creates `~/.config/xdg-desktop-portal/hyprland-portals.conf`, backing up an existing configuration before replacing it.
 
    The configuration routes both interfaces through the same backend:
 
@@ -113,11 +114,11 @@ The script performs the following operations:
 
    Both interfaces must use the same backend because the portal frontend routes the screen capture step of a remote desktop session through the global `ScreenCast` backend.
 
-4. **RustDesk service** - when RustDesk's system service is installed and systemd is available, the script creates a service drop-in containing the current Wayland session environment variables.
+4. **RustDesk service** – when RustDesk's system service is installed and systemd is available, the script creates a service drop-in containing the current Wayland session environment variables.
 
    It also enables and starts `rustdesk.service` when configured.
 
-5. **Portal verification** - restarts the portal processes and checks whether `org.freedesktop.portal.RemoteDesktop` is available.
+5. **Portal verification** – restarts the portal processes and checks whether `org.freedesktop.portal.RemoteDesktop` is available.
 
 The original Hyprland portal backend is never removed. It remains available for screenshot and global shortcut functionality.
 
