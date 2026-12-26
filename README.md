@@ -14,11 +14,11 @@
 
 </div>
 
-**HyprFixRemote** is a lightweight **Bash utility** designed to make remote desktop and screen sharing work properly on **Hyprland**.
+**HyprFixRemote** is a lightweight Bash utility for configuring remote desktop and screen sharing on **Hyprland**.
 
-It automates the setup of **XDG Desktop Portal** backends, allowing applications such as **RustDesk** to access both screen capture and remote keyboard/mouse input through **Wayland**.
+It sets up the required **XDG Desktop Portal** backends so applications like **RustDesk** can capture your screen and handle remote keyboard and mouse input through Wayland.
 
-The script handles package installation, portal configuration and optional RustDesk service integration. It supports multiple Linux distributions and works without requiring **systemd**.
+It works across multiple Linux distributions and does not depend on **systemd**. RustDesk service integration is optional and available on systemd-based systems.
 
 ## Installation
 
@@ -27,40 +27,35 @@ Clone the repository:
 ```bash
 git clone <repository-url>
 cd HyprFixRemote
-```
-
-Make the script executable:
-
-```bash
 chmod +x HyprFixRemote.sh
 ```
 
-Run the script directly from the repository directory.
+Run the script from the repository directory.
 
 ## Usage
 
-Run **HyprFixRemote** inside an active **Hyprland** session:
+Start HyprFixRemote inside an active Hyprland session:
 
 ```bash
 ./HyprFixRemote.sh
 ```
 
-When launched from an interactive terminal, HyprFixRemote opens a **TUI** with the following options:
+In an interactive terminal, the script opens a small TUI with the following actions:
 
 | Option | Description |
 |---|---|
-| `1` | Fix portals: install, configure, restart and verify. |
-| `2` | Show the current system and portal status. |
-| `3` | Configure the RustDesk system service. |
-| `4` | Revert changes and restore the previous configuration. |
-| `5` | Toggle dry-run mode. |
-| `6` | Quit. |
+| `1` | Fix portals |
+| `2` | Show system and portal status |
+| `3` | Configure RustDesk service |
+| `4` | Revert changes |
+| `5` | Toggle dry-run mode |
+| `6` | Quit |
 
-Navigate using the arrow keys or `j` / `k`. Press `Enter` or select an item using its number to execute it. Press `q` to exit.
+Use the arrow keys or `j` / `k` to navigate. Press `Enter` or the corresponding number to select an action. Press `q` to exit.
 
-The TUI is built entirely with **Bash** and does not require additional interface libraries.
+The TUI uses plain Bash, with no additional interface dependencies.
 
-When the script is executed without an interactive terminal, it automatically runs the classic installation mode.
+When stdout is not a terminal, the script runs the classic installation directly. Use `--install` to force this mode or `--tui` to explicitly open the menu.
 
 ## Options
 
@@ -68,41 +63,41 @@ When the script is executed without an interactive terminal, it automatically ru
 ./HyprFixRemote.sh [options]
 ```
 
-| Option | Effect |
+| Option | Description |
 |---|---|
-| `--install` | Run the classic installation without the TUI. |
-| `--tui` | Force the interactive TUI. Requires a terminal. |
-| `--status` | Display the current state without making changes. |
-| `--dry-run` | Print the commands without executing them. |
-| `--uninstall` | Restore the previous portal configuration and remove the RustDesk service drop-in. |
-| `--no-restart` | Skip restarting portal processes. |
-| `--rustdesk` | Always configure the RustDesk system service. |
-| `--no-rustdesk` | Skip RustDesk system service configuration. |
-| `-h`, `--help` | Display help information. |
-| `--version` | Display the script version. |
+| `--install` | Run the installation without the TUI |
+| `--tui` | Force the interactive TUI |
+| `--status` | Show the current state without making changes |
+| `--dry-run` | Print commands without executing them |
+| `--uninstall` | Restore the previous portal configuration and remove the RustDesk service drop-in |
+| `--no-restart` | Skip restarting portal processes |
+| `--rustdesk` | Always configure the RustDesk system service |
+| `--no-rustdesk` | Skip RustDesk service configuration |
+| `-h`, `--help` | Show help |
+| `--version` | Show the script version |
 
-By default, the **RustDesk system service** is configured only when its systemd unit is detected.
+By default, the RustDesk service is configured only when its systemd unit is detected.
 
 ## What it does
 
-Hyprland's `xdg-desktop-portal-hyprland` backend does not implement the `org.freedesktop.impl.portal.RemoteDesktop` interface.
+The problem comes from **`xdg-desktop-portal-hyprland`**, which does not implement the `org.freedesktop.impl.portal.RemoteDesktop` interface.
 
-This causes problems for applications such as **RustDesk**, which require two portal interfaces to provide remote desktop functionality:
+RustDesk needs two portal interfaces to provide remote desktop functionality:
 
-- **ScreenCast** – captures the remote screen.
-- **RemoteDesktop** – handles remote keyboard and mouse input.
+- **ScreenCast** handles screen capture.
+- **RemoteDesktop** handles keyboard and mouse input.
 
-HyprFixRemote uses **`xdg-desktop-portal-luminous`**, a portal backend for wlroots-based compositors that implements both interfaces.
+HyprFixRemote uses **`xdg-desktop-portal-luminous`** to provide both interfaces.
 
-The script performs the following operations:
+The script takes care of the following:
 
-1. **Portal packages** – installs or checks the required packages: `xdg-desktop-portal`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` and `pipewire`. Missing packages are reported.
+1. Installs or checks `xdg-desktop-portal`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk` and `pipewire`. Missing packages are reported.
 
-2. **Luminous installation** – installs `xdg-desktop-portal-luminous`. On **Arch Linux**, it uses `yay` or `paru` when available. On other distributions, it builds the project from source and installs build dependencies when possible.
+2. Installs **`xdg-desktop-portal-luminous`**. On Arch Linux, it uses `yay` or `paru` if available. On other distributions, it builds the project from source and installs build dependencies when possible.
 
-3. **Portal configuration** – creates `~/.config/xdg-desktop-portal/hyprland-portals.conf`, backing up an existing configuration before replacing it.
+3. Configures `~/.config/xdg-desktop-portal/hyprland-portals.conf`, keeping a backup of any existing file.
 
-   The configuration routes both interfaces through the same backend:
+   The resulting configuration routes both interfaces through Luminous:
 
    ```ini
    [preferred]
@@ -111,33 +106,51 @@ The script performs the following operations:
    org.freedesktop.impl.portal.ScreenCast=luminous
    ```
 
-   Both interfaces must use the same backend because the portal frontend routes the screen capture step of a remote desktop session through the global `ScreenCast` backend.
+   Both interfaces need to use the same backend because the portal frontend routes the screen capture step of a remote desktop session through the global ScreenCast backend.
 
-4. **RustDesk service** – when RustDesk's system service is installed and **systemd** is available, the script creates a service drop-in containing the current Wayland session environment variables.
+4. If the **RustDesk system service** is installed and systemd is available, creates a service drop-in containing the current Wayland session environment variables. It then enables and starts `rustdesk.service` when configured.
 
-   It also enables and starts `rustdesk.service` when configured.
+5. Restarts the portal processes and checks whether `org.freedesktop.portal.RemoteDesktop` is available.
 
-5. **Portal verification** – restarts the portal processes and checks whether `org.freedesktop.portal.RemoteDesktop` is available.
+The original **Hyprland portal backend stays installed**. It remains available for other functionality, including screenshots and global shortcuts.
 
-The original **Hyprland portal backend** is never removed. It remains available for screenshot and global shortcut functionality.
+## Troubleshooting
+
+If screen sharing or remote input still does not work, start by checking the current portal state:
+
+```bash
+./HyprFixRemote.sh --status
+```
+
+If `RemoteDesktop` is unavailable after installation, log out of Hyprland and log in again. Portal configuration is loaded when the portal processes start.
+
+You can also check the logs of the portal processes and verify that `xdg-desktop-portal-luminous` was installed correctly.
+
+For more detailed troubleshooting, see the Markdown documentation included in the repository.
+
+## AI Agent Support
+
+HyprFixRemote includes dedicated **Markdown files for AI coding agents**.
+
+They provide additional context about the project, development instructions and troubleshooting information. If you're using an AI coding assistant, let it read the relevant `.md` files before making changes or investigating issues.
+
+This helps agents understand the existing implementation and avoid unnecessary changes.
 
 ## Limitations
 
-- **Screen picker:** Luminous displays a monitor selection dialog whenever a session starts. It does not remember the previous selection, so unattended access requiring no interaction is not covered.
+- **Screen picker:** Luminous displays a monitor selection dialog whenever a session starts. It does not remember the previous selection, so unattended access without someone at the keyboard is not covered.
 
-- **Application routing:** The portal configuration does not support per-application backend selection. Browsers and OBS also use Luminous for `ScreenCast`, including its monitor picker.
+- **Application routing:** The portal configuration does not support per-application backend selection. Browsers and OBS also use Luminous for ScreenCast, including its monitor picker.
 
-- **RustDesk service:** Automatic system service configuration requires **systemd**. On distributions using other init systems, HyprFixRemote still configures the portal without setting up the RustDesk system service.
+- **RustDesk service:** Automatic service configuration requires systemd. On other init systems, portal configuration still works, but the RustDesk system service is not configured automatically.
 
-- **Source builds:** Building Luminous from source requires **Rust and Cargo 1.99 or newer**, alongside the required build dependencies.
+- **Source builds:** Building Luminous from source requires **Rust and Cargo 1.99 or newer**, along with the required build dependencies.
 
-- **Testing:** The script has been checked for shell syntax, status reporting and dry-run behavior on **Gentoo**. The TUI was also tested using simulated key presses in a pseudo-terminal. A complete installation and a real RustDesk remote connection have not yet been tested on this machine.
-
-If portal verification fails after installation, log out of Hyprland and log in again. Portal configuration is loaded when the portal processes start.
+- **Testing:** The script has been checked for shell syntax, status reporting and dry-run behavior on Gentoo. The TUI was also tested with simulated key presses in a pseudo-terminal. A complete installation and a real RustDesk connection have not yet been tested on this machine.
 
 ## Supported distributions
 
-HyprFixRemote detects the available **package manager** and adapts its package installation commands accordingly.
+HyprFixRemote detects the available package manager and uses the corresponding installation commands.
 
 | Package manager | Distributions |
 |---|---|
@@ -149,11 +162,11 @@ HyprFixRemote detects the available **package manager** and adapts its package i
 | `xbps` | Void Linux |
 | `apk` | Alpine Linux |
 
-**NixOS and unknown distributions:** The script displays manual package installation instructions and still applies the portal configuration.
+**NixOS and unknown distributions** receive manual package installation instructions. The script can still apply the portal configuration.
 
-On **Gentoo**, the Hyprland portal package is provided through an overlay, such as [hyproverlay](https://github.com/hyproverlay).
+On Gentoo, the Hyprland portal package is available through overlays such as [hyproverlay](https://github.com/hyproverlay).
 
-Package names and availability may vary between distribution releases. Missing packages are reported as warnings.
+Package names may vary between distribution releases. Missing packages are reported as warnings.
 
 ## Sources
 
@@ -164,4 +177,4 @@ Package names and availability may vary between distribution releases. Missing p
 
 ## License
 
-**MIT License.** See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
