@@ -1,4 +1,4 @@
- <div align="center">
+<div align="center">
 
 <br/>
 <br/>
@@ -16,21 +16,33 @@
 
 **HyprFixRemote** is a lightweight Bash utility for configuring remote desktop and screen sharing on **Hyprland**.
 
-It sets up the required **XDG Desktop Portal** backends so applications like **RustDesk** can capture your screen and handle remote keyboard and mouse input through Wayland.
+It sets up the required **XDG Desktop Portal** backends so remote desktop applications like **RustDesk** can capture your screen and handle remote keyboard and mouse input through Wayland.
 
-It works across multiple Linux distributions and does not depend on **systemd**. RustDesk service integration is optional and available on systemd-based systems.
+It works across multiple Linux distributions and does not depend on **systemd**. It also includes a **user-friendly TUI** for managing portal configuration, checking system status and reverting changes.
+
+## Requirements
+
+- A working **Hyprland** session.
+- A **Remote Desktop application** (e.g. RustDesk).
+- `sudo` or `doas` for system-level operations.
+- An internet connection for package installation and source builds.
 
 ## Installation
 
-Clone the repository:
+You can run HyprFixRemote directly using `curl`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pxradiso/hyprfixremote/main/HyprFixRemote.sh | bash
+```
+
+Or clone the repository:
 
 ```bash
 git clone https://github.com/pxradiso/hyprfixremote
-cd HyprFixRemote
+cd hyprfixremote
 chmod +x HyprFixRemote.sh
+./HyprFixRemote.sh
 ```
-
-Run the script from the repository directory.
 
 ## Usage
 
@@ -40,7 +52,7 @@ Start HyprFixRemote inside an active Hyprland session:
 ./HyprFixRemote.sh
 ```
 
-In an interactive terminal, the script opens a small TUI with the following actions:
+The script opens a **user-friendly interactive TUI** with the following actions:
 
 | Option | Description |
 |---|---|
@@ -53,7 +65,7 @@ In an interactive terminal, the script opens a small TUI with the following acti
 
 Use the arrow keys or `j` / `k` to navigate. Press `Enter` or the corresponding number to select an action. Press `q` to exit.
 
-The TUI uses plain Bash, with no additional interface dependencies.
+The TUI is built entirely with **Bash**, without additional interface dependencies.
 
 When stdout is not a terminal, the script runs the classic installation directly. Use `--install` to force this mode or `--tui` to explicitly open the menu.
 
@@ -82,7 +94,7 @@ By default, the RustDesk service is configured only when its systemd unit is det
 
 The problem comes from **`xdg-desktop-portal-hyprland`**, which does not implement the `org.freedesktop.impl.portal.RemoteDesktop` interface.
 
-RustDesk needs two portal interfaces to provide remote desktop functionality:
+Remote desktop applications need two portal interfaces to provide remote desktop functionality:
 
 - **ScreenCast** handles screen capture.
 - **RemoteDesktop** handles keyboard and mouse input.
