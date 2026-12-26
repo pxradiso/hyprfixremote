@@ -1,4 +1,4 @@
-<div align="center">
+ <div align="center">
 
 <br/>
 <br/>
@@ -52,20 +52,24 @@ Start HyprFixRemote inside an active Hyprland session:
 ./HyprFixRemote.sh
 ```
 
-The script opens a **user-friendly interactive TUI** with the following actions:
+The script opens an interactive TUI made with [gum](https://github.com/charmbracelet/gum) with the following actions:
 
 | Option | Description |
 |---|---|
 | `1` | Fix portals |
 | `2` | Show system and portal status |
 | `3` | Configure RustDesk service |
-| `4` | Revert changes |
+| `4` | Revert changes (asks a Yes/No question, default No) |
 | `5` | Toggle dry-run mode |
 | `6` | Quit |
 
-Use the arrow keys or `j` / `k` to navigate. Press `Enter` or the corresponding number to select an action. Press `q` to exit.
+The TUI uses the alternate screen, a centered wordmark (big block letters on UTF-8 terminals of at least 109 columns, the plain name otherwise), a purple palette (wordmark and text), and bold uppercase status labels (`DISTRIBUTION`, `INIT SYSTEM` shown as `SystemD`/`OpenRC`/..., `DESKTOP`, `PORTAL`, `MODE`). It adapts to small windows and redraws when the window is resized.
 
-The TUI is built entirely with **Bash**, without additional interface dependencies.
+Use the arrow keys to move, `Enter` to confirm, and `Esc` or `Ctrl-C` to go back or quit.
+
+"Fix portals" runs on a progress screen with phases, a spinner, the last log line and elapsed time; the full log is written to `~/.cache/HyprFixRemote/install.log`. Before installing, every package is checked: only the missing ones are installed (when all are present, no package command runs). On Gentoo and derivatives the TUI first asks `Do you want to install the packages with binary files?` (Yes = use prebuilt binary packages, `emerge --getbinpkg`; No = build from source).
+
+If `gum` is not installed, the script uses a temporary gum binary downloaded from GitHub and removes it on exit. A local run asks first (`[y/N]`); the piped form downloads it without asking. The classic install (`--install`) does not need gum.
 
 When stdout is not a terminal, the script runs the classic installation directly. Use `--install` to force this mode or `--tui` to explicitly open the menu.
 
@@ -189,4 +193,4 @@ Package names may vary between distribution releases. Missing packages are repor
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). 

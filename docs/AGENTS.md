@@ -1,0 +1,232 @@
+# AGENTS.md: guide for AI agents and contributors
+
+This file tells an AI agent (or a new contributor) how to change
+HyprFixRemote safely. Read it before you edit code.
+
+Related docs:
+
+- `architecture.md`: how the script works, file map, options.
+- `troubleshooting.md`: symptoms and fixes.
+- `../README.md`: user guide.
+
+## What this project is
+
+One bash script (`../HyprFixRemote.sh`) plus docs. The script makes RustDesk and
+other screen sharing / remote control tools work on Hyprland.
+
+Main idea: `xdg-desktop-portal-hyprland` does not implement
+`org.freedesktop.impl.portal.RemoteDesktop`. The script installs
+`xdg-desktop-portal-luminous` (it implements `ScreenCast` and `RemoteDesktop`)
+and writes `~/.config/xdg-desktop-portal/hyprland-portals.conf` to route both
+interfaces to it.
+
+## Hard rules
+
+- The script stays a **single bash file**, `HyprFixRemote.sh`. No helper
+  files, no build step, no extra runtime packages. It must work when piped:
+  `curl -fsSL <url> | bash` and `curl -fsSL <url> | bash -s -- --status`.
+- Use only bash and common tools (coreutils, grep, sed, awk, git, sudo/doas,
+  systemctl/rc-service if present). Check with `command -v` before you use a
+  tool that is not always installed.
+- The TUI uses **gum** (https://github.com/charmbracelet/gum). Do not add
+  another TUI toolkit. A system `gum` is used when present. When gum is
+  missing, `GUM_DOWNLOAD` controls the download: `yes` = download, `no` = never,
+  `ask` = ask the user (`gum_ask_download` on `/dev/tty`). A local run starts
+  with `ask`; a piped run (`BASH_SOURCE` empty) starts with `yes`.
+  `download_gum` uses `mktemp -d` and the `EXIT` trap (`hyprfix_on_exit`, set in
+  `main`) removes it at exit. Never install gum system-wide from the script.
+- **TUI style.** Keep the TUI like the reference OmaCachy installer: centered
+  wordmark (`TUI_LOGO_BIG` when the locale is UTF-8 and the terminal has at
+  least 109 columns, and when the window is tall enough), plain text with no
+  boxes, purple palette for the wordmark, title, labels and choices (green
+  only for OK marks and the progress spinner), alternate screen opened by
+  `tui_open`,
+  and gum widgets run as `gum ... </dev/tty 2>&3` (gum draws its UI on stderr
+  and prints the answer on stdout). stdout must stay free for the normal output
+  helpers. The menu frame (`tui_menu_frame`) drops the description, extra
+  status rows, tagline and big logo when the window is too small. Status rows
+  are `LABEL|value` strings with bold uppercase labels: core rows
+  `DISTRIBUTION`, `INIT SYSTEM`, `DESKTOP`, optional rows `PORTAL`, `MODE`
+  (the init system is shown as `SystemD`, `OpenRC`, ... via `tui_init_display`).
+- **Menu and keys.** The main menu is drawn by `tui_draw_menu` and its keys
+  are read by `tui_menu_select` from fd 3 (`stty -echo -icanon`), not by gum:
+  gum choose erases everything below its cursor, so the hint line cannot sit
+  below the choices with gum. Keys: arrows (`\033[A`/`\033[B`), `j`/`k`,
+  digits 1-9, Enter, Esc/`q`/Ctrl-C. Moving the selection calls
+  `tui_redraw_choices` (rewrites only the choice lines in place, no screen
+  clear: a full clear on every arrow flashes). `tui_menu_select` traps `WINCH`
+  and redraws the whole screen when the window resizes. An idle timeout must
+  never close the menu: `read -t` returning >128 is a normal timeout, only a
+  non-timeout failure means the terminal is gone. The hint line is dark
+  (`TUI_DARK`) and stays below the choices; keep that order.
+- **Dialogs.** `tui_yes_no` still uses gum choose through
+  `tui_widget_raw <redraw_fn> choose ...` inside a command substitution: it
+  traps `WINCH`, kills gum, calls the redraw function and starts gum again.
+  Do not call gum directly from the TUI screens without it, or a resize leaves
+  the frame and the widget out of place. The redraw function exports
+  `GUM_CHOOSE_PADDING` because `TUI_PAD` can change.
+- `--install` must always work without gum. If gum is not available, a local
+  default run warns and falls back to the classic install; `--tui` stops with an
+  error. `--download-gum` and `--no-download-gum` override `GUM_DOWNLOAD`.
+- Text in the script and in the docs is **English**. Keep it short and simple.
+  The user speaks Italian; reply to the user in Italian.
+- Keep the CLI flags working: `--install`, `--tui`, `--status`, `--uninstall`,
+  `--dry-run`, `--no-restart`, `--rustdesk`, `--no-rustdesk`, `--help`,
+  `--version`. Add a flag only when it is needed; document it in `usage()` and
+  in `README.md`.
+- `hyprland-portals.conf` must route **both** `RemoteDesktop` and `ScreenCast`
+  to `luminous`. Never route only `RemoteDesktop`: the portal frontend sends the
+  `ScreenCast` step of a remote desktop session to the global ScreenCast
+  backend.
+- Do not remove or overwrite a user's `~/.config/xdg-desktop-portal/*.conf`
+  without a backup. Do not remove a service file that the script did not
+  create (files created by the script contain the marker
+  `Generated by HyprFixRemote`).
+- Never run the script as root. It calls `sudo`/`doas` itself where needed.
+- No destructive changes on a real system when you test (no package installs,
+  no service enable, no writes in `/etc`) unless the user asks for it.
+
+## Things that break easily
+
+- **Pipe execution.** When the script runs from a pipe, stdin is the script
+  itself. `run()` redirects stdin of child commands to `/dev/null`. Keep that.
+  Do not run commands that read stdin without a redirect (for example
+  `emerge -a`, plain `read` from stdin).
+- **`/dev/tty` and fd 3.** `tui_open` and `tui_progress_start` open fd 3
+  read-write on `/dev/tty`. The TUI draws to fd 3 (`>&3`), gum widgets get
+  their keys from `/dev/tty` and send their UI to fd 3, and `tui_pause_plain`
+  reads `/dev/tty`. Do not change those calls to read stdin: when the script is
+  piped, stdin is the script.
+- **Exit cleanup.** `main` installs one `EXIT` trap, `hyprfix_on_exit $?`,
+  after the sudo block. It calls `tui_progress_exit` (stops the renderer,
+  restores stdout/stderr from fds 4/5, prints the result), `tui_close` and
+  `gum_cleanup`. Do not add another `EXIT` trap: `trap - EXIT` inside
+  `tui_progress_exit` removes it after it has run.
+- **Package checks.** `install_packages` filters with `pkg_installed` and
+  installs only the missing packages; when none are missing it prints one
+  `note` line and runs nothing (no `emerge`). Keep that behaviour: do not
+  print an install banner or run the package manager for packages that are
+  already installed. On Gentoo, the TUI `install` action asks Yes/No
+  `Do you want to install the packages with binary files?` (Yes: add
+  `--getbinpkg` to `PKG_INSTALL`; No: plain `emerge --noreplace`).
+- **sudo password and the progress screen.** `tui_progress_start` redirects
+  stdout/stderr to the log, so a sudo prompt inside the progress screen is
+  invisible and sudo times out. On Gentoo the `install` action asks for the
+  binpkgs Yes/No first, then calls `tui_sudo_password`: a TUI screen (gum input
+  `--password`, title `Insert Your Sudo Password`, no timeout) that checks the
+  password with `printf '%s\n' "$pw" | sudo -S -v`, repeats on a wrong
+  password, and returns 130 on Esc. Then `sudo_keepalive_start` refreshes the
+  sudo timestamp every 45 s while the build runs. doas has no validate mode:
+  `sudo_preauth` asks on the normal terminal after `tui_close`. Never redirect
+  the password prompt to the log, and never keep the password in a variable
+  longer than the check.
+- **Progress screen.** `do_install` calls `progress_phase "<text>"` at each
+  step. `tui_progress_start` saves stdout/stderr on fds 4/5, redirects them to
+  `~/.cache/HyprFixRemote/install.log`, and starts `tui_progress_renderer` on
+  fd 3 with a state directory (`hyprfixremote-tui.*` under `${TMPDIR:-/tmp}`).
+  The renderer only reads the state files and the log; it never writes to the
+  terminal outside fd 3.
+- **Temporary gum.** `download_gum` uses `mktemp -d`, sets `GUM_TMP_DIR` and
+  `GUM_BIN`. The prompt `gum_ask_download` reads `/dev/tty` directly (stdin may
+  be the script or redirected).
+- **`BASH_SOURCE` guard.** The last lines of the script start `main` only when
+  executed directly or piped into bash (`BASH_SOURCE[0]` is empty). Sourcing
+  the script must not run `main`. Tests use `source` to call functions.
+- **`/etc/os-release` overwrites names.** Sourcing it sets `VERSION`, `ID`,
+  `NAME`, `PRETTY_NAME`, and more. The script's own version is `SCRIPT_VERSION`
+  for this reason. Do not name a script variable `VERSION`.
+- **Heredocs.** Some generated files contain `$` or quotes. Prefer quoted
+  heredoc (`<<'EOF'`) when nothing must expand, and check the generated file.
+  The portals.conf content is built with `printf`, not with a heredoc that
+  could expand anything.
+- **Process names.** On Linux, `comm` is cut to 15 characters
+  (`xdg-desktop-por`). `pkill -x` matches this short name. Do not use
+  `pkill -x xdg-desktop-portal-hyprland`.
+- **Gentoo atoms.** Categories matter. The script looks for atoms in
+  `/var/db/repos/*` and picks the Hyprland portal from `gui-libs/` or
+  `sys-apps/`. Check `/var/db/repos` before you change the atoms.
+- **Version compare.** `version_ge()` compares dot-separated numbers without
+  `sort -V` (busybox may not have it).
+
+## How to test without touching the system
+
+Run from the project folder (`HyprFixRemote/`).
+
+```sh
+bash -n HyprFixRemote.sh                       # syntax
+./HyprFixRemote.sh --version
+./HyprFixRemote.sh --help
+./HyprFixRemote.sh --status                    # read only
+./HyprFixRemote.sh --dry-run                   # prints commands, changes nothing
+./HyprFixRemote.sh --dry-run < /dev/null       # same, forced non-TTY path
+```
+
+Curl / pipe path:
+
+```sh
+curl -fsSL file://$PWD/HyprFixRemote.sh | bash -s -- --status
+curl -fsSL file://$PWD/HyprFixRemote.sh | bash -s -- --dry-run
+```
+
+TUI test in a pseudo-terminal with `script` (util-linux). The TUI uses gum:
+`\033[B` / `\033[A` are arrow down / up, `\r` is Enter, `\033` is Esc,
+`\003` is Ctrl-C. A local run without gum asks a `[y/N]` question on
+`/dev/tty`; answer `n` in a scripted test, or pass `--no-download-gum`. To test
+the TUI, install gum, pass `--download-gum`, or run the piped form (downloads
+a temporary gum without asking). All download paths need network access. Keep
+sleeps between keys (gum needs time to start; about 5 s includes the gum
+download). Use `TMPDIR` in a sandbox to check that the temporary gum and the
+progress state directory are removed on exit. To test the progress screen,
+select `Toggle dry-run mode` (arrow down four times, Enter), then go back to
+`Fix portals` and check for `dry run finished` and for
+`~/.cache/HyprFixRemote/install.log`. No download path is needed when a system
+gum is installed.
+
+```sh
+T=$(mktemp -d); mkdir -p "$T/tmp"
+( sleep 5; printf '\033[B'; sleep 0.8; printf '\r'; sleep 2.5; printf '\r'; sleep 1.2; printf '\003'; sleep 1 ) \
+  | TMPDIR="$T/tmp" script -qec "bash -c 'curl -fsSL file://$PWD/HyprFixRemote.sh | bash'" /dev/null > "$T/tui.log" 2>&1
+grep -a 'HyprFixRemote status' "$T/tui.log"      # item 2 ran
+ls -A "$T/tmp"                                   # must be empty: gum removed
+rm -rf "$T"
+```
+
+`grep -a` is needed because the output contains terminal escape codes.
+
+Unit tests of functions in a sandbox (sourcing does not run `main`). Override
+paths to temp files and use `SUDO=(env)` so nothing needs root:
+
+```sh
+T=$(mktemp -d)
+mkdir -p "$T/bin" "$T/config/xdg-desktop-portal"
+printf 'old\n' > "$T/config/xdg-desktop-portal/hyprland-portals.conf"
+printf '#!/bin/sh\necho rustdesk "$@"\n' > "$T/bin/rustdesk"; chmod +x "$T/bin/rustdesk"
+
+PATH="$T/bin:$PATH" XDG_CONFIG_HOME="$T/config" bash -c '
+  source ./HyprFixRemote.sh
+  SUDO=(env); DRY_RUN=0; DO_RESTART=0
+  RUSTDESK_WRAPPER="'"$T"'/wrapper.sh"
+  RUSTDESK_OPENRC="'"$T"'/etc/init.d-rustdesk"
+  write_portals_conf
+  detect_init; configure_rustdesk
+  do_uninstall
+'
+rm -rf "$T"
+```
+
+Stub `rc-service`, `rc-update`, `systemctl` the same way (scripts in `$T/bin`
+that append to a log file) when you test the service paths.
+
+## Checklist before you finish
+
+1. `bash -n HyprFixRemote.sh` passes.
+2. `--version`, `--help`, `--status`, `--dry-run` work as expected.
+3. If you changed the TUI: the pty test above passes, the temp gum folder is
+   empty after exit, and Ctrl-C quits.
+4. If you changed the pipe path: `curl -fsSL file://... | bash -s -- --status`
+   works.
+5. Docs updated: `README.md`, `docs/architecture.md` (file map and flags),
+   `docs/troubleshooting.md` (new error messages).
+6. Tell the user what you checked and what you could not check (real install,
+   real RustDesk connection, other distributions). Do not claim a success you
+   did not see.
