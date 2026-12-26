@@ -3,7 +3,7 @@
 <br/>
 <br/>
 
-<img src="assets/hyprfixremote.png" alt="HyprFixRemote Logo" width="600" />
+<img src="assets/icon.png" alt="HyprFixRemote Logo" width="600" />
 
 **Make remote desktop work on Hyprland.**
 
