@@ -1,29 +1,24 @@
 # Assets
 
-## `icon.svg`
+## `icon.svg` / `icon.png`
 
-App icon (square master).
+App icon (square).
 
-- Format: SVG (vector), 1024x1024 viewbox.
-- Style: Apple-like app icon (rounded-rectangle, violet gradient, soft gloss) with a simple white glyph: display + remote signal + small sparkles.
-- Use: app icon / avatar / favicon source.
+- `icon.svg`: vector master (1024x1024), violet Apple-like style.
+- `icon.png`: exported PNG (1024x1024).
 
-## `logo.svg`
+## `hyprfixremote.png`
 
-Logo lockup (icon + wordmark), used in the project README.
+Logo image used in the project README.
 
-- Format: SVG (vector), 1200x320 viewbox.
-- Wordmark: `HyprFixRemote` with Apple system sans-serif stack (`-apple-system`, SF Pro, Helvetica fallbacks) and tagline.
-- Uses the same icon artwork as `icon.svg`.
+- PNG, 640x640 (displayed smaller in README).
 
 Used in `../README.md`:
 
 ```md
-<p align="center">
-  <img src="assets/logo.svg" alt="HyprFixRemote logo" width="480">
-</p>
+<img src="assets/hyprfixremote.png" alt="HyprFixRemote logo" width="280" />
 ```
 
 Notes:
-- Plain SVG only (no embedded raster images, no external fonts or scripts), so it renders on GitHub and works offline.
-- For a PNG export (if needed): `rsvg-convert -w 1024 -h 1024 assets/icon.svg -o icon.png`
+- Keep SVGs/exports as plain assets (no external fonts or scripts).
+- Regenerate PNGs with: `rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon.png`

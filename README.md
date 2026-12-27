@@ -1,18 +1,19 @@
-<div align="center">
+<p align="center">
+  <img src="assets/icon.png" alt="HyprFixRemote logo" width="220">
+</p>
 
-<br/>
-<br/>
-<img src="assets/icon.png" alt="HyprFixRemote Logo" width="300" />
-**HyprFixRemote**
+<h1 align="center">HyprFixRemote</h1>
 
-**Make remote desktop work on Hyprland.**
+<p align="center">
+  <strong>Make remote desktop work on Hyprland.</strong>
+</p>
 
-[![Hyprland](https://img.shields.io/badge/Hyprland-00D4AA?style=flat-square&logo=hyprland&logoColor=black)](https://hypr.land)
-[![Bash](https://img.shields.io/badge/Bash-121011?style=flat-square&logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
-[![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)](https://kernel.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
-
-</div>
+<p align="center">
+  <a href="https://hypr.land"><img src="https://img.shields.io/badge/Hyprland-00D4AA?style=flat-square&logo=hyprland&logoColor=black" alt="Hyprland"></a>
+  <a href="https://www.gnu.org/software/bash/"><img src="https://img.shields.io/badge/Bash-121011?style=flat-square&logo=gnubash&logoColor=white" alt="Bash"></a>
+  <a href="https://kernel.org/"><img src="https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square" alt="License: MIT"></a>
+</p>
 
 **HyprFixRemote** is a lightweight Bash utility for configuring remote desktop and screen sharing on **Hyprland**.
 

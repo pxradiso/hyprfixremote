@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="HyprFixRemote">
+  <defs>
+    <linearGradient id="bg" x1="0.2" y1="0" x2="0.82" y2="1">
+      <stop offset="0%" stop-color="#C98CFF"/>
+      <stop offset="100%" stop-color="#6D4DE3"/>
+    </linearGradient>
+    <linearGradient id="bgSoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#1A0852" stop-opacity="0.16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="30%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip">
+      <rect x="112" y="112" width="800" height="800" rx="184" ry="184"/>
+    </clipPath>
+  </defs>
+
+  <rect x="112" y="112" width="800" height="800" rx="184" ry="184" fill="url(#bg)"/>
+  <g clip-path="url(#clip)">
+    <rect x="112" y="112" width="800" height="800" fill="url(#bgSoft)"/>
+    <ellipse cx="392" cy="208" rx="340" ry="170" fill="url(#glow)"/>
+  </g>
+  <rect x="113.5" y="113.5" width="797" height="797" rx="182.5" ry="182.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3"/>
+
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="272" y="308" width="480" height="312" rx="48" ry="48" stroke-width="26"/>
+    <rect x="298" y="334" width="428" height="260" rx="28" ry="28" fill="#FFFFFF" fill-opacity="0.08" stroke="none"/>
+    <path d="M456 620 L568 620 L592 704 L432 704 Z" fill="#FFFFFF" fill-opacity="0.96" stroke="none"/>
+    <path d="M404 718 H620" stroke-width="26"/>
+    <path d="M478 508 C460 490, 460 452, 478 434" stroke-width="20"/>
+    <path d="M442 540 C410 508, 410 436, 442 404" stroke-width="20" stroke-opacity="0.72"/>
+    <path d="M546 508 C564 490, 564 452, 546 434" stroke-width="20"/>
+    <path d="M582 540 C614 508, 614 436, 582 404" stroke-width="20" stroke-opacity="0.72"/>
+    <circle cx="512" cy="471" r="18" fill="#FFFFFF" stroke="none"/>
+  </g>
+</svg>
